@@ -1850,7 +1850,21 @@
         if (button) button.style.display = accurate ? 'block' : 'none'
       }
       function parkLayers() {
-        if (!map || !map.isStyleLoaded()) return
+        if (!map) return
+        try {
+          parkLayersNow()
+        } catch (e) {
+          // стиль еще не готов — повторяем, как только карта догрузится
+          map.once('idle', () => {
+            try {
+              parkLayersNow()
+            } catch (err) {
+              console.warn('Park layers:', err)
+            }
+          })
+        }
+      }
+      function parkLayersNow() {
         const data = parkExact || PARK_PREVIEW
         if (!map.getSource('park-boundary'))
           map.addSource('park-boundary', { type: 'geojson', data })
